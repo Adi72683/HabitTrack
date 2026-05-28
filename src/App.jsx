@@ -1,122 +1,105 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState, useCallback } from "react";
+import "./App.css";
+
+import HabitForm from "./components/HabitForm/HabitForm";
+import HabitList from "./components/HabitList/HabitList";
+import Progress from "./components/Progress/Progress";
+import FilterBar from "./components/FilterBar/FilterBar";
+
+import CompletionRenderer from "./renderProps/CompletionRenderer";
+import withAuth from "./hoc/withAuth";
+import useHabitStats from "./hooks/useHabitStats";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [habits, setHabits] = useState([]);
+  const [filter, setFilter] = useState("all");
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+  const addHabit = useCallback((text) => {
+    if (!text.trim()) return;
 
-      <div className="ticks"></div>
+    const newHabit = {
+      id: Date.now(),
+      text,
+      completed: false,
+    };
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+    setHabits((prev) => [
+      ...prev,
+      newHabit,
+    ]);
+  }, []);
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}
+  const deleteHabit = useCallback((id) => {
+    setHabits((prev) =>
+      prev.filter(
+        (habit) => habit.id !== id
+      )
+    );
+  }, []);
 
-export default App
+  const toggleHabit = useCallback((id) => {
+    setHabits((prev) =>
+      prev.map((habit) =>
+        habit.id === id
+          ? {
+              ...habit,
+              completed: !habit.completed,
+            }
+          : habit
+      )
+    );
+  }, []);
+
+  // Custom Hook
+  const stats = useHabitStats(habits);
+
+  // Filter Logic
+  const filteredHabits = habits.filter(
+    (habit) => {
+      if (filter === "completed")
+        return habit.completed;
+
+      if (filter === "pending")
+        return !habit.completed;
+
+      return true;
+    }
+  );
+
+ return (
+  <div className="app">
+    <h1>Habit Tracker</h1>
+
+    <Progress
+        completed={stats.completed}
+        total={stats.total}
+      />
+
+
+    <CompletionRenderer
+      habits={habits}
+      render={(completed, total) => (
+        <h3>
+          Completed: {completed}/{total}
+        </h3>
+      )}
+    />
+
+    <HabitForm
+      addHabit={addHabit}
+    />
+
+    <FilterBar
+      filter={filter}
+      setFilter={setFilter}
+    />
+
+    <HabitList
+      habits={filteredHabits}
+      deleteHabit={deleteHabit}
+      toggleHabit={toggleHabit}
+    />
+  </div>
+);}
+
+export default withAuth(App);
