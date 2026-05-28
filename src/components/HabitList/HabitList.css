@@ -1,0 +1,16 @@
+.habit-list {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.empty-text {
+  text-align: center;
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.7);
+  color: #64748b;
+  font-size: 15px;
+  border: 1px dashed #cbd5e1;
+}

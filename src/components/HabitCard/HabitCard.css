@@ -1,0 +1,65 @@
+.card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 18px;
+  border-radius: 18px;
+
+  background: white;
+  border: 1px solid #e2e8f0;
+
+  box-shadow:
+    0 6px 18px rgba(0,0,0,0.06);
+
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 12px 28px rgba(0,0,0,0.1);
+}
+
+.card span {
+  font-size: 16px;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.completed {
+  text-decoration: line-through;
+  color: #94a3b8 !important;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.card button {
+  border: none;
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+.card button:first-child {
+  background: #10b981;
+}
+
+.card button:first-child:hover {
+  background: #059669;
+}
+
+.delete {
+  background: #ef4444 !important;
+}
+
+.delete:hover {
+  background: #dc2626 !important;
+}
